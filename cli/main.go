@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"sort"
 
 	"github.com/nainghtetlinn/go-cli-task-tracker/models"
 	"github.com/nainghtetlinn/go-cli-task-tracker/storage"
@@ -74,8 +75,14 @@ func handleList() {
 		return
 	}
 
+	sort.Slice(tasks, func(i, j int) bool {
+		return tasks[i].ID < tasks[j].ID
+	})
+
+	fmt.Printf("%-3s | %-20s | %-10s\n", "ID", "Description", "Status")
+	fmt.Println("------------------------------------")
 	for _, task := range tasks {
-		fmt.Printf("%d, %s [%s]\n", task.ID, task.Description, task.Status)
+		fmt.Printf("%-3d | %-20s | %-10s\n", task.ID, task.Description, task.Status)
 	}
 }
 
