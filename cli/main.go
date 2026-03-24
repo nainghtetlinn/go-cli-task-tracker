@@ -27,6 +27,14 @@ func main() {
 		handleDelete()
 	case "update":
 		handleUpdate()
+	case "mark-in-progress":
+		handleMark(models.StatusInProgress)
+	case "mark-done":
+		handleMark(models.StatusDone)
+	case "mark-pending":
+		handleMark(models.StatusPending)
+	case "mark-skipped":
+		handleMark(models.StatusSkipped)
 	default:
 		fmt.Println("Unknown command:", command)
 	}
@@ -174,4 +182,46 @@ func handleUpdate() {
 	}
 
 	fmt.Println("Task updated:", id)
+}
+
+func handleMark(status string) {
+	if len(os.Args) < 3 {
+		fmt.Println("Please provide task ID")
+		return
+	}
+
+	id, err := strconv.Atoi(os.Args[2])
+	if err != nil {
+		fmt.Println("Invalid ID")
+		return
+	}
+
+	tasks, err := storage.LoadTasks()
+	if err != nil {
+		fmt.Println("Error loading tasks:", err)
+		return
+	}
+
+	found := false
+
+	for i, task := range tasks {
+		if task.ID == id {
+			tasks[i].Status = status
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		fmt.Println("Task not found")
+		return
+	}
+
+	err = storage.SaveTask(tasks)
+	if err != nil {
+		fmt.Println("Error saving tasks:", err)
+		return
+	}
+
+	fmt.Printf("Task %d marked as %s\n", id, status)
 }
