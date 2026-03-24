@@ -63,7 +63,20 @@ func handleAdd() {
 }
 
 func handleList() {
-	fmt.Println("List command triggered")
+	tasks, err := storage.LoadTasks()
+	if err != nil {
+		fmt.Println("Error loading tasts:", err)
+		return
+	}
+
+	if len(tasks) == 0 {
+		fmt.Println("No tasks found")
+		return
+	}
+
+	for _, task := range tasks {
+		fmt.Printf("%d, %s [%s]\n", task.ID, task.Description, task.Status)
+	}
 }
 
 func handleDelete() {
