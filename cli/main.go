@@ -56,7 +56,7 @@ func handleAdd() {
 		return
 	}
 
-	id := len(tasks) + 1
+	id := getNextID(tasks)
 
 	task := models.Task{
 		ID:          id,
@@ -234,4 +234,16 @@ func handleMark(status string) {
 	}
 
 	fmt.Printf("Task %d marked as %s\n", id, status)
+}
+
+func getNextID(tasks []models.Task) int {
+	maxID := 0
+
+	for _, task := range tasks {
+		if task.ID > maxID {
+			maxID = task.ID
+		}
+	}
+
+	return maxID + 1
 }
