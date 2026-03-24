@@ -5,6 +5,7 @@ import (
 	"os"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/nainghtetlinn/go-cli-task-tracker/models"
 	"github.com/nainghtetlinn/go-cli-task-tracker/storage"
@@ -86,6 +87,11 @@ func handleList() {
 		return
 	}
 
+	var filter string
+	if len(os.Args) >= 3 {
+		filter = strings.Join(os.Args[2:], " ")
+	}
+
 	sort.Slice(tasks, func(i, j int) bool {
 		return tasks[i].ID < tasks[j].ID
 	})
@@ -93,6 +99,10 @@ func handleList() {
 	fmt.Printf("%-3s | %-20s | %-10s\n", "ID", "Description", "Status")
 	fmt.Println("------------------------------------")
 	for _, task := range tasks {
+		if filter != "" && task.Status != filter {
+			continue
+		}
+
 		fmt.Printf("%-3d | %-20s | %-10s\n", task.ID, task.Description, task.Status)
 	}
 }
