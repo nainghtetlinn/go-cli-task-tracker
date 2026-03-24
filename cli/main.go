@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 
 	"github.com/nainghtetlinn/go-cli-task-tracker/models"
 	"github.com/nainghtetlinn/go-cli-task-tracker/storage"
@@ -87,5 +88,44 @@ func handleList() {
 }
 
 func handleDelete() {
-	fmt.Println("Delete command triggered")
+	if len(os.Args) < 3 {
+		fmt.Println("Please provide task ID")
+		return
+	}
+
+	id, err := strconv.Atoi(os.Args[2])
+	if err != nil {
+		fmt.Println("Invalid ID")
+		return
+	}
+
+	tasks, err := storage.LoadTasks()
+	if err != nil {
+		fmt.Println("Error loading tasks:", err)
+		return
+	}
+
+	found := false
+	var updatedTasks []models.Task
+
+	for _, task := range tasks {
+		if task.ID == id {
+			found = true
+			continue
+		}
+		updatedTasks = append(updatedTasks, task)
+	}
+
+	if !found {
+		fmt.Println("Task not found")
+		return
+	}
+
+	err = storage.SaveTask(updatedTasks)
+	if err != nil {
+		fmt.Println("Error saving tasks:", err)
+		return
+	}
+
+	fmt.Println("Task deleted:", id)
 }
