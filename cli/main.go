@@ -25,6 +25,8 @@ func main() {
 		handleList()
 	case "delete":
 		handleDelete()
+	case "update":
+		handleUpdate()
 	default:
 		fmt.Println("Unknown command:", command)
 	}
@@ -128,4 +130,48 @@ func handleDelete() {
 	}
 
 	fmt.Println("Task deleted:", id)
+}
+
+func handleUpdate() {
+	if len(os.Args) < 4 {
+		fmt.Println("Usage: task-cli update <id> \"new description\"")
+		return
+	}
+
+	id, err := strconv.Atoi(os.Args[2])
+	if err != nil {
+		fmt.Println("Invalid ID")
+		return
+	}
+
+	newDescription := os.Args[3]
+
+	tasks, err := storage.LoadTasks()
+	if err != nil {
+		fmt.Println("Error loading tasks:", err)
+		return
+	}
+
+	found := false
+
+	for i, task := range tasks {
+		if task.ID == id {
+			tasks[i].Description = newDescription
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		fmt.Println("Task not found")
+		return
+	}
+
+	err = storage.SaveTask(tasks)
+	if err != nil {
+		fmt.Println("Error saving tasks:", err)
+		return
+	}
+
+	fmt.Println("Task updated:", id)
 }
